@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-label="SecureLab — Learn How to Keep Websites Safe">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="48%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="pill1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="pill2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="pill3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="290" rx="24" fill="url(#bg)"/>
+  <circle cx="1060" cy="45" r="120" fill="#38bdf8" fill-opacity="0.12"/>
+  <circle cx="150" cy="260" r="110" fill="#34d399" fill-opacity="0.12"/>
+  <circle cx="980" cy="240" r="70" fill="#fbbf24" fill-opacity="0.09"/>
+
+  <!-- Subtle grid dots -->
+  <g fill="#ffffff" fill-opacity="0.08">
+    <circle cx="60" cy="42" r="2.5"/><circle cx="96" cy="42" r="2.5"/><circle cx="132" cy="42" r="2.5"/>
+    <circle cx="60" cy="76" r="2.5"/><circle cx="96" cy="76" r="2.5"/><circle cx="132" cy="76" r="2.5"/>
+    <circle cx="1080" cy="210" r="2.5"/><circle cx="1116" cy="210" r="2.5"/><circle cx="1152" cy="210" r="2.5"/>
+    <circle cx="1080" cy="244" r="2.5"/><circle cx="1116" cy="244" r="2.5"/><circle cx="1152" cy="244" r="2.5"/>
+  </g>
+
+  <!-- Shield Emblem -->
+  <g transform="translate(78, 72)">
+    <rect width="140" height="146" rx="28" fill="#0f172a" fill-opacity="0.45" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+    <path d="M70 24L32 39v32c0 24.5 15.8 44 38 51 22.2-7 38-26.5 38-51V39L70 24zm-5.5 64L49 72.5l6.5-6.5 9 9 20-20 6.5 6.5-26.5 26.5z" fill="url(#shield)"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="252" y="114" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1">SecureLab</text>
+  <text x="254" y="156" fill="#bae6fd" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">Your Friendly, Safe Playground to Learn Website Security</text>
+  <text x="254" y="186" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16">Spot the Bug  •  Fix the Code  •  Run the Safety Tests  •  Earn an A+</text>
+
+  <!-- Colorful Feature Pills -->
+  <g transform="translate(254, 208)">
+    <rect width="166" height="34" rx="17" fill="url(#pill1)" fill-opacity="0.92"/>
+    <text x="83" y="22" text-anchor="middle" fill="#fff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">8 Hands-On Labs</text>
+
+    <rect x="180" width="194" height="34" rx="17" fill="url(#pill2)" fill-opacity="0.92"/>
+    <text x="277" y="22" text-anchor="middle" fill="#052e16" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">39 Safety Tests Pass</text>
+
+    <rect x="388" width="184" height="34" rx="17" fill="url(#pill3)" fill-opacity="0.95"/>
+    <text x="480" y="22" text-anchor="middle" fill="#451a03" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">100% Safe Sandbox</text>
+
+    <rect x="586" width="152" height="34" rx="17" fill="#38bdf8" fill-opacity="0.92"/>
+    <text x="662" y="22" text-anchor="middle" fill="#082f49" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">Header Grade A+</text>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<div class="grid-2">
+  <div>
+    <div class="inline-actions mb-12">
+      <span class="card-muted text-xs"><strong>Sample Files:</strong></span>
+      {% for sf in upload_overview.samples %}
+      <button type="button" class="btn btn-sm upl-preset-btn" data-index="{{ loop.index0 }}">{{ sf.label }}</button>
+      {% endfor %}
+    </div>
+    <div class="field mb-12">
+      <label for="upl-filename">Submitted Filename</label>
+      <input id="upl-filename" type="text" value="avatar.php.png">
+    </div>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="upl-mime">Claimed Content-Type</label>
+        <input id="upl-mime" type="text" value="image/png">
+      </div>
+      <div class="field">
+        <label for="upl-size">Declared Size (bytes)</label>
+        <input id="upl-size" type="number" value="2048" min="0">
+      </div>
+    </div>
+    <div class="field mb-12">
+      <label for="upl-content-kind">Actual File Bytes (Simulated)</label>
+      <select id="upl-content-kind">
+        <option value="php_text">PHP script bytes (&lt;?php ...)</option>
+        <option value="html_text">HTML/JS bytes (&lt;script&gt;...)</option>
+        <option value="png_magic">Real PNG magic bytes (89 50 4E 47)</option>
+        <option value="pdf_magic">Real PDF magic bytes (%PDF-1.7)</option>
+        <option value="plain_text">Clean plain text bytes</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary" id="upl-submit-btn">Inspect Upload (In-Memory Sandbox)</button>
+    <script type="application/json" id="upl-presets-data">{{ upload_overview.samples|tojson }}</script>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">Upload Inspection &amp; Safe Headers</h3>
+    <p class="card-muted mt-0 text-xs">
+      Allowed extensions: {% for ext in upload_overview.allowed_extensions %}<code>{{ ext }}</code> {% endfor %} · Max size: <code>{{ upload_overview.max_upload_bytes }} bytes</code>. No files are ever written to disk.
+    </p>
+    <div id="upl-result" class="result-box hidden"></div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="grid-2">
+  <div>
+    <h3 class="card-title mb-12">1. Live Endpoint Header Probe</h3>
+    <p class="card-muted mt-0 text-xs">
+      Fetches the live Flask probe endpoint (<code>/api/labs/security-headers/probe</code>) using the selected mode and scores actual returned HTTP response headers.
+    </p>
+    <div class="inline-actions">
+      <button type="button" class="btn btn-primary" id="hdr-probe-btn">Audit Live Response Headers</button>
+    </div>
+    <div id="hdr-probe-result" class="result-box hidden"></div>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">2. Interactive Header Policy Builder</h3>
+    <div class="toggle-grid mb-12" id="hdr-builder-toggles">
+      <label class="toggle-item"><input type="checkbox" data-header="Content-Security-Policy" checked> Content-Security-Policy</label>
+      <label class="toggle-item"><input type="checkbox" data-header="X-Content-Type-Options" checked> X-Content-Type-Options</label>
+      <label class="toggle-item"><input type="checkbox" data-header="X-Frame-Options" checked> X-Frame-Options</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Referrer-Policy" checked> Referrer-Policy</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Permissions-Policy" checked> Permissions-Policy</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Cross-Origin-Opener-Policy" checked> Cross-Origin-Opener-Policy</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Cross-Origin-Resource-Policy" checked> Cross-Origin-Resource-Policy</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Cache-Control" checked> Cache-Control: no-store</label>
+      <label class="toggle-item"><input type="checkbox" data-header="Hide-Server" checked> Mask Server Banner</label>
+    </div>
+    <div class="field mb-12">
+      <label for="hdr-custom-csp">CSP Directive String</label>
+      <textarea id="hdr-custom-csp">{{ header_presets.default_csp }}</textarea>
+    </div>
+    <div class="inline-actions">
+      <button type="button" class="btn btn-sm btn-primary" id="hdr-score-custom-btn">Score Custom Policy</button>
+      <button type="button" class="btn btn-sm" id="hdr-weak-csp-btn">Test Weak CSP</button>
+    </div>
+    <div id="hdr-custom-result" class="result-box hidden"></div>
+    <script type="application/json" id="hdr-presets-data">{{ header_presets|tojson }}</script>
+  </div>
+</div>

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Progress Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Flagship Portfolio Environment</div>
+    <h1>Learning Progress Dashboard</h1>
+    <p class="page-subtitle">
+      Practice diagnosing web application vulnerabilities and verifying defensive remediations across eight isolated, hands-on engineering modules.
+    </p>
+  </div>
+  <div class="inline-actions">
+    <a class="btn btn-primary" href="{{ url_for('lab_detail', lab_id='auth-security') }}">Start / Continue Labs</a>
+    <a class="btn" href="{{ url_for('tests_page') }}">Run Live Tests</a>
+  </div>
+</div>
+
+<section class="hero-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Security Engineering Readiness</h2>
+      <span class="badge {% if assessment.overall_score >= 88 %}badge-success{% elif assessment.overall_score >= 60 %}badge-warning{% else %}badge-info{% endif %}">
+        Grade {{ assessment.grade }}
+      </span>
+    </div>
+    <div class="ring-row">
+      {% set pct = assessment.overall_score %}
+      {% set circumference = 251.2 %}
+      {% set offset = circumference - (circumference * pct / 100.0) %}
+      <svg class="progress-ring" viewBox="0 0 100 100" aria-label="Readiness score {{ pct }} percent">
+        <circle cx="50" cy="50" r="40" fill="none" stroke="var(--bg-surface-alt)" stroke-width="10"></circle>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#grad-ring)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="{{ circumference }}" stroke-dashoffset="{{ offset }}"
+                transform="rotate(-90 50 50)"></circle>
+        <defs>
+          <linearGradient id="grad-ring" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"></stop>
+            <stop offset="100%" stop-color="#10b981"></stop>
+          </linearGradient>
+        </defs>
+        <text x="50" y="54" text-anchor="middle" fill="var(--text-primary)" font-size="20" font-weight="700">{{ pct }}%</text>
+      </svg>
+      <div class="flex-1 d-grid-gap8">
+        <div>
+          <div class="between-row">
+            <span>Lab Remediation Mastery (40%)</span>
+            <strong>{{ assessment.breakdown.completed_labs }}/{{ assessment.breakdown.total_labs }}</strong>
+          </div>
+          <progress class="sl-progress" value="{{ assessment.breakdown.learning_completion_pct }}" max="100"></progress>
+        </div>
+        <div>
+          <div class="between-row">
+            <span>Automated Regression Tests (35%)</span>
+            <strong>{{ assessment.breakdown.tests_passed }}/{{ assessment.breakdown.tests_total }}</strong>
+          </div>
+          <progress class="sl-progress" value="{{ assessment.breakdown.regression_pass_pct }}" max="100"></progress>
+        </div>
+        <div>
+          <div class="between-row">
+            <span>Live HTTP Header Hardening (25%)</span>
+            <strong>{{ assessment.breakdown.header_score }}/100</strong>
+          </div>
+          <progress class="sl-progress" value="{{ assessment.breakdown.header_score }}" max="100"></progress>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 grid-gap-12">
+    <div class="card metric-card">
+      <div class="metric-label">Modules Completed</div>
+      <div class="metric-value">{{ completed_labs }}<span class="text-unit"> / {{ total_labs }}</span></div>
+      <div class="metric-foot">Explore before · Verify after · Pass quiz</div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Regression Tests</div>
+      <div class="metric-value">
+        {% if latest_test %}{{ latest_test.passed }}/{{ latest_test.total }}{% else %}—{% endif %}
+      </div>
+      <div class="metric-foot">
+        {% if latest_test %}{{ latest_test.duration_ms }}ms latest run{% else %}Not executed yet{% endif %}
+      </div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Header Audit Grade</div>
+      <div class="metric-value text-emerald">{{ assessment.breakdown.header_grade }}</div>
+      <div class="metric-foot">{{ assessment.breakdown.header_score }}/100 live score</div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Badges Earned</div>
+      <div class="metric-value text-accent">{{ earned_badges }}<span class="text-unit"> / {{ total_badges }}</span></div>
+      <div class="metric-foot">Complete labs &amp; pass all tests</div>
+    </div>
+  </div>
+</section>
+
+<!-- Achievement Badges -->
+<section class="card mt-20">
+  <div class="card-header">
+    <h2 class="card-title">Achievement Badges</h2>
+    <span class="badge {% if earned_badges == total_badges %}badge-success{% else %}badge-info{% endif %}">{{ earned_badges }} of {{ total_badges }} unlocked</span>
+  </div>
+  <div class="badge-grid">
+    {% for b in badges %}
+    <div class="ach-card {% if b.earned %}earned{% else %}locked{% endif %}" title="{{ b.desc }}">
+      <div class="ach-icon" aria-hidden="true">{{ b.icon }}</div>
+      <div class="ach-title">{{ b.title }}</div>
+      <div class="ach-desc">{% if b.earned %}Unlocked!{% else %}{{ b.desc }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Interactive Security Modules -->
+<section class="mt-24">
+  <div class="card-header mb-12">
+    <h2 class="card-title text-lg">Interactive Security Modules ({{ total_labs }})</h2>
+    <a class="btn btn-sm" href="{{ url_for('compare_page') }}">View All Before / After Diffs</a>
+  </div>
+  <div class="grid-4">
+    {% for lab in labs %}
+    <article class="card lab-card">
+      <div class="lab-card-top">
+        <span class="badge badge-neutral mono">LAB {{ lab.order }}</span>
+        {% if lab.completed %}
+          <span class="badge badge-success">Completed</span>
+        {% elif lab.steps_done > 0 %}
+          <span class="badge badge-warning">{{ lab.steps_done }}/3 steps</span>
+        {% else %}
+          <span class="badge badge-info">Start</span>
+        {% endif %}
+      </div>
+      <div>
+        <h3 class="card-title text-md mb-6">{{ lab.title }}</h3>
+        <p class="card-muted m-0">{{ lab.summary }}</p>
+      </div>
+      <div class="lab-meta-row">
+        <span class="badge badge-neutral mono">{{ lab.cwe }}</span>
+        <span class="badge badge-neutral">{{ lab.difficulty }}</span>
+      </div>
+      <progress class="sl-progress" value="{{ (lab.steps_done / 3 * 100)|round|int }}" max="100"></progress>
+      <div class="lab-card-footer">
+        <span class="card-muted text-xs">Quiz: {{ lab.progress.quiz_score or 0 }}%</span>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('lab_detail', lab_id=lab.id) }}">Open →</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Plain-English Glossary Tooltips -->
+<section class="card mt-24">
+  <div class="card-header">
+    <h2 class="card-title">Quick Glossary (Hover or Tap for Plain-English Meanings)</h2>
+    <span class="badge badge-info">Beginner Friendly</span>
+  </div>
+  <div class="glossary-row">
+    {% for term, definition in glossary.items() %}
+    <span class="glossary-chip" tabindex="0" data-tooltip="{{ definition }}">{{ term }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid-2 mt-24">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Lab Activity</h2>
+      <span class="badge badge-neutral">Live SQLite Log</span>
+    </div>
+    {% for item in activities %}
+    <div class="activity-item">
+      <span class="activity-dot {{ item.severity }}"></span>
+      <div class="min-w-0 flex-1">
+        <div class="card-title text-xs"><strong>{{ item.title }}</strong></div>
+        <div class="card-muted text-xs">{{ item.detail }}</div>
+        <div class="text-xxs mono">{{ item.created_at }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Platform Architecture &amp; Safeguards</h2>
+      <span class="badge badge-info">Defense-in-Depth</span>
+    </div>
+    <ul class="result-list m-0 d-grid-gap8 card-muted">
+      <li><strong>Strict zero-unsafe-inline CSP:</strong> Every response emits a per-request cryptographic nonce (<code>script-src 'self' 'nonce-...'</code>, <code>style-src 'self' 'nonce-...'</code>).</li>
+      <li><strong>API rate limiting:</strong> Thread-safe sliding-window limiter guards <code>/api/*</code> endpoints with <code>429 Retry-After</code> and <code>X-RateLimit-*</code> headers.</li>
+      <li><strong>Safe sandboxing:</strong> SQL demos use a disposable read-only in-memory DB guarded by <code>set_authorizer</code>; uploads run entirely in memory.</li>
+      <li><strong>Live SSE test runner:</strong> Stream real <code>pytest</code> results row-by-row with zero shell interpolation.</li>
+    </ul>
+    <div class="inline-actions mt-16">
+      <a class="btn btn-sm" href="{{ url_for('reports_page') }}">Open Assessment Reports</a>
+      <a class="btn btn-sm" href="{{ url_for('tests_page') }}">Open Live Test Runner</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+<div class="grid-2">
+  <div>
+    <h3 class="card-title mb-12">1. IDOR Document Access Test</h3>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="ac-actor">Active Caller Persona</label>
+        <select id="ac-actor">
+          {% for p in access_overview.personas %}
+          <option value="{{ p.username }}">{{ p.display_name }} ({{ p.username }} · {{ p.role }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="ac-doc-id">Target Document</label>
+        <select id="ac-doc-id">
+          {% for d in access_overview.documents %}
+          <option value="{{ d.id }}">#{{ d.id }} — {{ d.title }} ({{ d.owner_username }} · {{ d.classification }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="ac-fetch-doc-btn">Request Document</button>
+    <div id="ac-doc-result" class="result-box hidden"></div>
+
+    <h3 class="card-title mt-20 mb-12">2. Client-Supplied Role Spoofing Test</h3>
+    <div class="field mb-12">
+      <label for="ac-claimed-role">Claimed Role in Request Body</label>
+      <select id="ac-claimed-role">
+        <option value="admin">admin (spoofed privilege claim)</option>
+        <option value="analyst">analyst</option>
+        <option value="viewer">viewer</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-rose" id="ac-admin-btn">Invoke Admin Key-Rotation Action</button>
+    <div id="ac-admin-result" class="result-box hidden"></div>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">RBAC Policy Matrix (Deny-by-Default)</h3>
+    <div class="table-wrap">
+      <table class="compact-table">
+        <thead>
+          <tr><th>Permission</th><th>Viewer</th><th>Analyst</th><th>Admin</th></tr>
+        </thead>
+        <tbody>
+          {% for perm in ['read_public_docs', 'read_own_docs', 'read_others_docs', 'view_analyst_briefs', 'rotate_signing_keys', 'manage_users'] %}
+          <tr>
+            <td class="mono text-xs">{{ perm }}</td>
+            {% for role in ['viewer', 'analyst', 'admin'] %}
+            <td>
+              {% if access_overview.rbac_matrix[role][perm] %}
+              <span class="badge badge-success">Allow</span>
+              {% else %}
+              <span class="badge badge-danger">Deny</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="card-muted mt-16 text-xs">
+      Try requesting <strong>#5 Key Rotation Runbook (admin · confidential)</strong> as <code>alice (viewer)</code> in Before mode, then toggle to After mode and verify it returns <code>403 Forbidden</code>.
+    </p>
+  </div>
+</div>

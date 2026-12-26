@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ lab.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="lab-meta-row mb-8">
+      <span class="badge badge-info mono">LAB {{ lab.order }} OF {{ nav_labs|length }}</span>
+      <span class="badge badge-neutral">{{ lab.difficulty }}</span>
+      <span class="badge badge-neutral mono">{{ lab.cwe }}</span>
+      <span class="badge badge-neutral">{{ lab.owasp }}</span>
+    </div>
+    <h1>{{ lab.title }}</h1>
+    <p class="page-subtitle">{{ lab.summary }}</p>
+  </div>
+  <div class="checklist-row" id="lab-progress-badges" data-lab-id="{{ lab.id }}">
+    <span class="badge {% if progress.explored_before %}badge-success{% else %}badge-neutral{% endif %}" id="badge-before">
+      {% if progress.explored_before %}✓{% else %}○{% endif %} Explored Before
+    </span>
+    <span class="badge {% if progress.verified_after %}badge-success{% else %}badge-neutral{% endif %}" id="badge-after">
+      {% if progress.verified_after %}✓{% else %}○{% endif %} Verified After
+    </span>
+    <span class="badge {% if progress.quiz_passed %}badge-success{% else %}badge-neutral{% endif %}" id="badge-quiz">
+      {% if progress.quiz_passed %}✓{% else %}○{% endif %} Quiz Passed ({{ progress.quiz_score }}%)
+    </span>
+  </div>
+</div>
+
+<!-- Learning Objectives + Kid-Friendly Hint -->
+<section class="card mb-12">
+  <div class="card-header mb-8 wrap-flex">
+    <h2 class="card-title">Learning Objectives</h2>
+    <div class="inline-actions">
+      <span class="badge badge-neutral">~{{ lab.minutes }} min</span>
+      <button type="button" class="btn btn-sm" id="hint-toggle-btn">Need a Hint? 💡</button>
+    </div>
+  </div>
+  <div class="grid-2 grid-gap-8">
+    {% for obj in lab.objectives %}
+    <div class="card-muted">• {{ obj }}</div>
+    {% endfor %}
+  </div>
+  <div class="hint-box hidden" id="lab-hint-box">
+    <strong>Friendly Hint:</strong> {{ lab.hint }}
+  </div>
+</section>
+
+<!-- Interactive Sandbox Panel -->
+<section class="card mt-20">
+  <div class="card-header wrap-flex">
+    <div>
+      <h2 class="card-title text-lg">Interactive Sandbox</h2>
+      <p class="card-muted mt-4 mb-0 text-xs">Switch between Vulnerable (Before) and Remediated (After) modes to compare real server behavior safely.</p>
+    </div>
+    <div class="mode-toggle" role="group" aria-label="Simulation mode">
+      <button type="button" class="mode-btn active-before" data-mode="before" id="mode-btn-before">Before (Vulnerable)</button>
+      <button type="button" class="mode-btn" data-mode="after" id="mode-btn-after">After (Remediated)</button>
+    </div>
+  </div>
+
+  {% if lab.id == 'auth-security' %}
+    {% include "labs/auth.html" %}
+  {% elif lab.id == 'access-control' %}
+    {% include "labs/access.html" %}
+  {% elif lab.id == 'input-validation' %}
+    {% include "labs/validation.html" %}
+  {% elif lab.id == 'session-management' %}
+    {% include "labs/session.html" %}
+  {% elif lab.id == 'sql-queries' %}
+    {% include "labs/sql.html" %}
+  {% elif lab.id == 'security-headers' %}
+    {% include "labs/headers.html" %}
+  {% elif lab.id == 'csrf-protection' %}
+    {% include "labs/csrf.html" %}
+  {% elif lab.id == 'file-uploads' %}
+    {% include "labs/uploads.html" %}
+  {% endif %}
+</section>
+
+<!-- Before & After Remediation Comparison (Offline Line-Level Highlighted Diff) -->
+<section class="card mt-20">
+  <div class="card-header">
+    <h2 class="card-title">Before &amp; After Remediation Diff</h2>
+    <a class="btn btn-sm" href="{{ url_for('compare_page') }}">All Diffs</a>
+  </div>
+  <div class="diff-grid">
+    <div class="code-panel before">
+      <div class="code-header"><span>Before — Vulnerable</span><span>Avoid</span></div>
+      <div class="diff-code" role="region" aria-label="Vulnerable code">
+        {% for row in lab.before_code|diff_lines('before') %}
+        <div class="diff-line {{ row.kind }}"><span class="diff-num">{{ row.num }}</span><span class="diff-marker">{{ row.marker }}</span><span class="diff-text">{{ row.text }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="code-panel after">
+      <div class="code-header"><span>After — Remediated</span><span>Recommended</span></div>
+      <div class="diff-code" role="region" aria-label="Remediated code">
+        {% for row in lab.after_code|diff_lines('after') %}
+        <div class="diff-line {{ row.kind }}"><span class="diff-num">{{ row.num }}</span><span class="diff-marker">{{ row.marker }}</span><span class="diff-text">{{ row.text }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="grid-2 mt-16">
+    <div class="result-box warn mt-0">
+      <strong>Root Cause</strong>
+      <p class="mt-6 mb-0">{{ lab.why_vulnerable }}</p>
+    </div>
+    <div class="result-box ok mt-0">
+      <strong>Defensive Fix</strong>
+      <p class="mt-6 mb-0">{{ lab.how_fixed }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- Verification Quiz -->
+<section class="card mt-20">
+  <div class="card-header">
+    <h2 class="card-title">Knowledge Check</h2>
+    <span class="badge badge-info">Server-Graded</span>
+  </div>
+  <form id="lab-quiz-form" data-lab-id="{{ lab.id }}">
+    {% for q in lab.quiz %}
+    <div class="quiz-question" data-question-id="{{ q.id }}">
+      <div class="card-title text-xs"><strong>{{ loop.index }}. {{ q.prompt }}</strong></div>
+      {% for opt in q.options %}
+      <label class="quiz-option">
+        <input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}" required>
+        <span>{{ opt }}</span>
+      </label>
+      {% endfor %}
+      <div class="quiz-feedback hidden" id="feedback-{{ q.id }}"></div>
+    </div>
+    {% endfor %}
+    <div class="inline-actions">
+      <button type="submit" class="btn btn-primary">Submit Answers</button>
+      <span id="quiz-summary" class="card-muted"></span>
+    </div>
+  </form>
+</section>
+
+<!-- Lab Navigation Footer -->
+<div class="inline-actions mt-24 justify-between">
+  <div>
+    {% if prev_lab %}
+    <a class="btn" href="{{ url_for('lab_detail', lab_id=prev_lab.id) }}">← {{ prev_lab.short_title }}</a>
+    {% endif %}
+  </div>
+  <div>
+    {% if next_lab %}
+    <a class="btn btn-primary" href="{{ url_for('lab_detail', lab_id=next_lab.id) }}">Next: {{ next_lab.short_title }} →</a>
+    {% else %}
+    <a class="btn btn-emerald" href="{{ url_for('reports_page') }}">View Assessment Report →</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/labs.js') }}" defer></script>
+{% endblock %}

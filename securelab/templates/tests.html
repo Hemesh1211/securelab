@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Automated Security Regression Tests — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Automated Live Verification</div>
+    <h1>Security Regression Test Suite</h1>
+    <p class="page-subtitle">
+      Stream the real <code>pytest</code> suite live via Server-Sent Events (SSE) verifying auth lockout, RBAC/IDOR, validation, sessions, SQL safety, CSP nonces, CSRF, file uploads, and rate limiting.
+    </p>
+  </div>
+  <div class="inline-actions">
+    <select id="test-scope-select" aria-label="Select test scope" class="w-auto">
+      {% for s in suite_labels %}
+      <option value="{{ s.id }}">{{ s.label }}</option>
+      {% endfor %}
+    </select>
+    <button type="button" class="btn btn-primary" id="run-tests-btn">Run Live pytest Stream</button>
+  </div>
+</div>
+
+<div class="grid-4" id="test-metrics">
+  <div class="card metric-card">
+    <div class="metric-label">Total Assertions</div>
+    <div class="metric-value" id="tm-total">{{ latest_run.total if latest_run else 0 }}</div>
+    <div class="metric-foot">Scope: <span id="tm-scope" class="mono">{{ latest_run.scope if latest_run else '—' }}</span></div>
+  </div>
+  <div class="card metric-card">
+    <div class="metric-label">Passed</div>
+    <div class="metric-value text-emerald" id="tm-passed">{{ latest_run.passed if latest_run else 0 }}</div>
+    <div class="metric-foot">Security invariants held</div>
+  </div>
+  <div class="card metric-card">
+    <div class="metric-label">Failed</div>
+    <div class="metric-value text-rose" id="tm-failed">{{ latest_run.failed if latest_run else 0 }}</div>
+    <div class="metric-foot">Regressions detected</div>
+  </div>
+  <div class="card metric-card">
+    <div class="metric-label">Duration</div>
+    <div class="metric-value" id="tm-duration">{% if latest_run %}{{ latest_run.duration_ms }}ms{% else %}—{% endif %}</div>
+    <div class="metric-foot" id="tm-time">{{ latest_run.created_at if latest_run else 'Click Run Live pytest Stream' }}</div>
+  </div>
+</div>
+
+<div class="mt-16 hidden" id="stream-progress-wrap">
+  <div class="between-row">
+    <span id="stream-progress-label">Streaming pytest assertions...</span>
+    <span class="mono" id="stream-progress-count">0</span>
+  </div>
+  <progress class="sl-progress" id="stream-progress-bar" value="0" max="100"></progress>
+</div>
+
+<section class="card mt-20">
+  <div class="card-header">
+    <h2 class="card-title">Test Case Results</h2>
+    <span class="badge badge-info" id="test-run-status">{% if latest_run %}Latest persisted run{% else %}Ready{% endif %}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="compact-table table-fixed-layout">
+      <thead>
+        <tr>
+          <th class="col-status">Status</th>
+          <th>Test Name &amp; Details</th>
+          <th class="col-suite">Suite</th>
+          <th class="col-module">Module</th>
+        </tr>
+      </thead>
+      <tbody id="test-cases-body">
+        {% if latest_run and latest_run.cases %}
+          {% for tc in latest_run.cases %}
+          <tr>
+            <td><span class="badge {% if tc.status == 'passed' %}badge-success{% elif tc.status == 'failed' %}badge-danger{% else %}badge-neutral{% endif %}">{{ tc.status }}</span></td>
+            <td class="wrap-cell">
+              <div class="mono"><strong>{{ tc.name }}</strong></div>
+              <div class="cell-sub">{{ tc.duration_ms }}ms · {{ tc.message }}</div>
+            </td>
+            <td class="mono card-muted wrap-cell">{{ tc.suite }}</td>
+            <td><span class="badge badge-neutral">{{ tc.lab_id }}</span></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4" class="card-muted">No automated test run saved yet. Click <strong>Run Live pytest Stream</strong> above to verify all security controls.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-20">
+  <div class="card-header">
+    <h2 class="card-title">Recent Execution History</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Run #</th>
+          <th>Scope</th>
+          <th>Passed / Total</th>
+          <th>Failed</th>
+          <th>Duration</th>
+          <th>Timestamp (UTC)</th>
+        </tr>
+      </thead>
+      <tbody id="test-history-body">
+        {% for h in history %}
+        <tr>
+          <td class="mono">#{{ h.id }}</td>
+          <td><span class="badge badge-neutral mono">{{ h.scope }}</span></td>
+          <td><strong>{{ h.passed }}</strong> / {{ h.total }}</td>
+          <td>{% if h.failed > 0 %}<span class="badge badge-danger">{{ h.failed }}</span>{% else %}<span class="badge badge-success">0</span>{% endif %}</td>
+          <td class="mono">{{ h.duration_ms }}ms</td>
+          <td class="mono card-muted">{{ h.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="card-muted">No history yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

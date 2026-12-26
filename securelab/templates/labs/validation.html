@@ -1,0 +1,42 @@
+<div class="grid-2">
+  <div>
+    <div class="inline-actions mb-12">
+      <span class="card-muted text-xs"><strong>Sample Payloads:</strong></span>
+      {% for sp in sample_payloads %}
+      <button type="button" class="btn btn-sm iv-preset-btn" data-index="{{ loop.index0 }}">{{ sp.label }}</button>
+      {% endfor %}
+    </div>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="iv-username">Username (allowlist: 3–32 chars)</label>
+        <input id="iv-username" type="text" value="demo_user">
+      </div>
+      <div class="field">
+        <label for="iv-quantity">Quantity (integer 1–100)</label>
+        <input id="iv-quantity" type="text" value="1">
+      </div>
+    </div>
+    <div class="field mb-12">
+      <label for="iv-email">Email Address</label>
+      <input id="iv-email" type="text" value="demo@securelab.local">
+    </div>
+    <div class="field mb-12">
+      <label for="iv-website">Website URL (https:// only)</label>
+      <input id="iv-website" type="text" value="https://example.com">
+    </div>
+    <div class="field mb-12">
+      <label for="iv-comment">Comment (max 280 chars)</label>
+      <textarea id="iv-comment">&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &lt;b&gt;Bold injected&lt;/b&gt;</textarea>
+    </div>
+    <button type="button" class="btn btn-primary" id="iv-submit-btn">Submit to Server Validator</button>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">Server Decision &amp; Safe Encoding Output</h3>
+    <p class="card-muted mt-0 text-xs">
+      For safety, HTML output is always displayed as inert source code via <code>textContent</code> inside SecureLab — injected scripts never execute.
+    </p>
+    <div id="iv-result" class="result-box hidden"></div>
+    <script type="application/json" id="iv-presets-data">{{ sample_payloads|tojson }}</script>
+  </div>
+</div>

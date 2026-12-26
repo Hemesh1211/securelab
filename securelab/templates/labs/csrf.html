@@ -1,0 +1,62 @@
+<div class="grid-2">
+  <div>
+    <div class="inline-actions mb-12">
+      <span class="card-muted text-xs"><strong>Test Scenarios:</strong></span>
+      {% for sc in csrf_overview.scenarios %}
+      <button type="button" class="btn btn-sm csrf-preset-btn" data-index="{{ loop.index0 }}">{{ sc.label }}</button>
+      {% endfor %}
+    </div>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="csrf-origin">Simulated Request Origin</label>
+        <input id="csrf-origin" type="text" value="https://evil-promo.example">
+      </div>
+      <div class="field">
+        <label for="csrf-fetch-site">Sec-Fetch-Site Header</label>
+        <select id="csrf-fetch-site">
+          <option value="cross-site">cross-site (external website)</option>
+          <option value="same-origin">same-origin (this app)</option>
+          <option value="same-site">same-site</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="csrf-token-state">CSRF Token Attached</label>
+        <select id="csrf-token-state">
+          <option value="missing">Missing (none sent)</option>
+          <option value="wrong">Wrong / forged token</option>
+          <option value="valid">Valid session-bound token</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="csrf-samesite">Cookie SameSite Mode</label>
+        <select id="csrf-samesite">
+          <option value="Lax">Lax (recommended)</option>
+          <option value="Strict">Strict</option>
+          <option value="None">None (unsafe default)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid mb-12">
+      <div class="field">
+        <label for="csrf-recipient">Recipient</label>
+        <input id="csrf-recipient" type="text" value="attacker-acct">
+      </div>
+      <div class="field">
+        <label for="csrf-amount">Amount ($)</label>
+        <input id="csrf-amount" type="number" value="500" min="1" max="10000">
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="csrf-submit-btn">Send Simulated Transfer POST</button>
+    <script type="application/json" id="csrf-presets-data">{{ csrf_overview.scenarios|tojson }}</script>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">Defense-in-Depth Verdict</h3>
+    <p class="card-muted mt-0 text-xs">
+      Trusted origins: {% for o in csrf_overview.trusted_origins %}<code>{{ o }}</code> {% endfor %} · Demo token prefix: <code>{{ csrf_overview.demo_csrf_preview }}</code>
+    </p>
+    <div id="csrf-result" class="result-box hidden"></div>
+  </div>
+</div>

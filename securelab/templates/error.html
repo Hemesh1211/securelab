@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card error-card">
+  <span class="badge badge-danger mono mb-12">HTTP {{ code }}</span>
+  <h1>Request Could Not Be Completed</h1>
+  <p class="card-muted">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Return to Progress Dashboard</a>
+</div>
+{% endblock %}

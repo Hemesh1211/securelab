@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Before & After Comparisons — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Remediation Diff Library</div>
+    <h1>Before &amp; After Remediation Comparisons</h1>
+    <p class="page-subtitle">
+      Side-by-side secure coding reviews with offline line-level red/green highlighting contrasting vulnerable patterns against hardened implementations.
+    </p>
+  </div>
+  <div class="inline-actions">
+    <select id="compare-filter" aria-label="Filter comparison modules" class="w-auto">
+      <option value="all">All {{ labs|length }} Modules</option>
+      {% for lab in labs %}
+      <option value="{{ lab.id }}">{{ lab.order }}. {{ lab.short_title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div class="stack" id="compare-list">
+  {% for lab in labs %}
+  <section class="card compare-card" data-lab-id="{{ lab.id }}">
+    <div class="card-header wrap-flex">
+      <div>
+        <div class="lab-meta-row mb-6">
+          <span class="badge badge-info mono">LAB {{ lab.order }}</span>
+          <span class="badge badge-neutral mono">{{ lab.cwe }}</span>
+          <span class="badge badge-neutral">{{ lab.owasp }}</span>
+        </div>
+        <h2 class="card-title text-xl">{{ lab.title }}</h2>
+      </div>
+      <a class="btn btn-sm btn-primary" href="{{ url_for('lab_detail', lab_id=lab.id) }}">Launch Interactive Lab →</a>
+    </div>
+
+    <div class="diff-grid">
+      <div class="code-panel before">
+        <div class="code-header">
+          <span>Before — Vulnerable Pattern</span>
+          <span>Avoid</span>
+        </div>
+        <div class="diff-code" role="region" aria-label="Vulnerable code">
+          {% for row in lab.before_code|diff_lines('before') %}
+          <div class="diff-line {{ row.kind }}"><span class="diff-num">{{ row.num }}</span><span class="diff-marker">{{ row.marker }}</span><span class="diff-text">{{ row.text }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="code-panel after">
+        <div class="code-header">
+          <span>After — Remediated Implementation</span>
+          <span>Recommended</span>
+        </div>
+        <div class="diff-code" role="region" aria-label="Remediated code">
+          {% for row in lab.after_code|diff_lines('after') %}
+          <div class="diff-line {{ row.kind }}"><span class="diff-num">{{ row.num }}</span><span class="diff-marker">{{ row.marker }}</span><span class="diff-text">{{ row.text }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-16">
+      <div class="result-box warn mt-0">
+        <strong>Why it was vulnerable</strong>
+        <p class="mt-6 mb-0">{{ lab.why_vulnerable }}</p>
+      </div>
+      <div class="result-box ok mt-0">
+        <strong>How the remediation fixes it</strong>
+        <p class="mt-6 mb-0">{{ lab.how_fixed }}</p>
+      </div>
+    </div>
+
+    <div class="mt-16">
+      <strong class="text-xxs">KEY DEFENSIVE CONTROLS</strong>
+      <div class="lab-meta-row mt-8">
+        {% for ctrl in lab.controls %}
+        <span class="badge badge-success">✓ {{ ctrl }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

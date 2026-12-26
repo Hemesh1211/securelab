@@ -1,0 +1,50 @@
+<div class="grid-2">
+  <div>
+    <h3 class="card-title mb-12">Login Security Simulator</h3>
+    <div class="field mb-12">
+      <label for="auth-username">Username</label>
+      <input id="auth-username" type="text" value="alice" placeholder="alice, bob, or unknown_user">
+    </div>
+    <div class="field mb-12">
+      <label for="auth-password">Password</label>
+      <input id="auth-password" type="password" value="WrongPassword1!" placeholder="Try valid or wrong password">
+    </div>
+    <div class="inline-actions">
+      <button type="button" class="btn btn-primary" id="auth-login-btn">Test Login</button>
+      <button type="button" class="btn btn-sm" id="auth-burst-btn">Simulate 5x Wrong Attempts</button>
+      <button type="button" class="btn btn-sm" id="auth-reset-lockouts-btn">Reset Lockouts</button>
+    </div>
+    <p class="card-muted mt-16 text-xs">
+      Demo sandbox accounts: <code>alice</code> / <code>Alice!Safe2026#</code> · <code>bob</code> / <code>Bob!Analyst99#</code>
+    </p>
+    <div id="auth-result" class="result-box hidden"></div>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">Password Policy Evaluator</h3>
+    <div class="field mb-12">
+      <label for="auth-pw-check-input">Test Candidate Password</label>
+      <input id="auth-pw-check-input" type="text" value="password123" placeholder="Enter a password to evaluate">
+    </div>
+    <button type="button" class="btn btn-sm" id="auth-pw-check-btn">Evaluate Strength</button>
+    <div id="auth-pw-result" class="result-box hidden"></div>
+
+    <div class="mt-20">
+      <h3 class="card-title text-xs mb-8">Stored Digest Comparison (Sandbox)</h3>
+      <div class="table-wrap">
+        <table class="compact-table">
+          <thead><tr><th>User</th><th>Weak SHA-256</th><th>Hardened scrypt</th></tr></thead>
+          <tbody>
+            {% for u in auth_status.users %}
+            <tr>
+              <td class="mono">{{ u.username }}</td>
+              <td class="mono cell-code-rose">{{ u.weak_preview }}</td>
+              <td class="mono cell-code-emerald">{{ u.strong_preview }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

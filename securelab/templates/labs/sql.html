@@ -1,0 +1,30 @@
+<div>
+  <div class="inline-actions mb-12">
+    <span class="card-muted text-xs"><strong>Quick Test Inputs:</strong></span>
+    {% for sq in sample_queries %}
+    <button type="button" class="btn btn-sm sql-preset-btn" data-index="{{ loop.index0 }}">{{ sq.label }}</button>
+    {% endfor %}
+  </div>
+  <div class="form-grid mb-12">
+    <div class="field">
+      <label for="sql-term">Search Term</label>
+      <input id="sql-term" type="text" value="' OR '1'='1" placeholder="Enter product name or SQLi payload">
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="sql-sort">ORDER BY Column</label>
+        <input id="sql-sort" type="text" value="name" placeholder="name, price, stock, category">
+      </div>
+      <div class="field">
+        <label for="sql-dir">Direction</label>
+        <select id="sql-dir">
+          <option value="asc">ASC</option>
+          <option value="desc">DESC</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary" id="sql-run-btn">Execute Query in Isolated Sandbox</button>
+  <div id="sql-result" class="result-box hidden"></div>
+  <script type="application/json" id="sql-presets-data">{{ sample_queries|tojson }}</script>
+</div>

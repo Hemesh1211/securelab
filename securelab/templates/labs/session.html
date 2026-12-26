@@ -1,0 +1,46 @@
+<div class="grid-2">
+  <div>
+    <h3 class="card-title mb-12">Session Lifecycle Simulator</h3>
+    <div class="field mb-12">
+      <label for="sm-username">Authenticate As</label>
+      <select id="sm-username">
+        <option value="alice">alice (viewer)</option>
+        <option value="bob">bob (analyst)</option>
+        <option value="admin">admin (administrator)</option>
+      </select>
+    </div>
+    <div class="inline-actions mb-12">
+      <button type="button" class="btn btn-sm" id="sm-preauth-btn">1. Create Pre-Auth Session</button>
+      <button type="button" class="btn btn-sm btn-primary" id="sm-login-btn">2. Authenticate User</button>
+      <button type="button" class="btn btn-sm" id="sm-replay-old-btn">3. Replay Old Token</button>
+      <button type="button" class="btn btn-sm" id="sm-idle-btn">4. Test 20-Min Idle</button>
+      <button type="button" class="btn btn-sm" id="sm-csrf-btn">5. Request Without CSRF</button>
+      <button type="button" class="btn btn-sm btn-rose" id="sm-logout-btn">6. Logout &amp; Replay</button>
+    </div>
+    <div id="sm-state" class="result-box">
+      <div><strong>Pre-Auth Token:</strong> <code id="sm-preauth-val">(not issued yet)</code></div>
+      <div class="mt-4"><strong>Active Token:</strong> <code id="sm-active-val">(not issued yet)</code></div>
+      <div class="mt-4"><strong>Simulated Set-Cookie:</strong></div>
+      <pre id="sm-cookie-preview">(run step 1 or 2)</pre>
+    </div>
+    <div id="sm-result" class="result-box hidden"></div>
+  </div>
+
+  <div>
+    <h3 class="card-title mb-12">Session Attribute Comparison</h3>
+    <div class="table-wrap">
+      <table class="compact-table">
+        <thead><tr><th>Control</th><th>Before</th><th>After</th></tr></thead>
+        <tbody>
+          {% for row in session_overview.attribute_comparison %}
+          <tr>
+            <td><strong>{{ row.attribute }}</strong></td>
+            <td class="cell-code-rose">{{ row.before }}</td>
+            <td class="cell-code-emerald">{{ row.after }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
